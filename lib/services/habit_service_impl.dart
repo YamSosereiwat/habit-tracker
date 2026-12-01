@@ -1,4 +1,3 @@
-
 import '../models/habit_completion.dart';
 import '../models/habit_model.dart';
 import 'habit_service.dart';
@@ -59,9 +58,7 @@ class HabitServiceImpl implements HabitService {
   void editHabit(HabitModel habit) {
     _validateHabit(habit);
 
-    final index = _habits.indexWhere(
-      (item) => item.id == habit.id,
-    );
+    final index = _habits.indexWhere((item) => item.id == habit.id);
 
     if (index == -1) {
       throw StateError('Habit not found');
@@ -109,10 +106,7 @@ class HabitServiceImpl implements HabitService {
   }
 
   @override
-  void markHabitComplete(
-    String habitId,
-    HabitCompletion completion,
-  ) {
+  void markHabitComplete(String habitId, HabitCompletion completion) {
     final habit = _getRequiredHabit(habitId);
 
     if (!habit.isActive) {
@@ -124,10 +118,7 @@ class HabitServiceImpl implements HabitService {
     }
 
     final alreadyCompleted = habit.completions.any(
-      (item) => _isSameDate(
-        item.completedAt,
-        completion.completedAt,
-      ),
+      (item) => _isSameDate(item.completedAt, completion.completedAt),
     );
 
     if (alreadyCompleted) {
@@ -153,16 +144,11 @@ class HabitServiceImpl implements HabitService {
   }
 
   @override
-  List<HabitCompletion> getCalendarEntries(
-    String habitId,
-    DateTime date,
-  ) {
+  List<HabitCompletion> getCalendarEntries(String habitId, DateTime date) {
     final habit = _getRequiredHabit(habitId);
 
     return List.unmodifiable(
-      habit.completions.where(
-        (item) => _isSameDate(item.completedAt, date),
-      ),
+      habit.completions.where((item) => _isSameDate(item.completedAt, date)),
     );
   }
 
@@ -188,16 +174,12 @@ class HabitServiceImpl implements HabitService {
       }
     }
 
-    currentDate = currentDate.subtract(
-      const Duration(days: 1),
-    );
+    currentDate = currentDate.subtract(const Duration(days: 1));
 
     while (true) {
       // Skip days that are not planned.
       if (!habit.plannedDays.contains(currentDate.weekday)) {
-        currentDate = currentDate.subtract(
-          const Duration(days: 1),
-        );
+        currentDate = currentDate.subtract(const Duration(days: 1));
         continue;
       }
 
@@ -211,9 +193,7 @@ class HabitServiceImpl implements HabitService {
 
       streak++;
 
-      currentDate = currentDate.subtract(
-        const Duration(days: 1),
-      );
+      currentDate = currentDate.subtract(const Duration(days: 1));
     }
 
     return streak;
@@ -235,36 +215,30 @@ class HabitServiceImpl implements HabitService {
     DateTime currentDate = DateTime(
       startDate.year,
       startDate.month,
-      startDate.day
+      startDate.day,
     );
 
-    final lastDate = DateTime(
-      endDate.year,
-      endDate.month,
-      endDate.day
-    );
+    final lastDate = DateTime(endDate.year, endDate.month, endDate.day);
 
-    while(!currentDate.isAfter(lastDate)){
+    while (!currentDate.isAfter(lastDate)) {
       if (habit.plannedDays.contains(currentDate.weekday)) {
         totalPlannedDays++;
 
         final isCompleted = habit.completions.any(
-          (item) => _isSameDate(item.completedAt, currentDate)
+          (item) => _isSameDate(item.completedAt, currentDate),
         );
 
-        if (isCompleted){
+        if (isCompleted) {
           completedDays++;
         }
       }
 
-      currentDate = currentDate.add(
-        const Duration(days: 1)
-      );
+      currentDate = currentDate.add(const Duration(days: 1));
     }
 
-    if (totalPlannedDays == 0){
+    if (totalPlannedDays == 0) {
       return 0;
     }
-    return (completedDays / totalPlannedDays) *100;
+    return (completedDays / totalPlannedDays) * 100;
   }
 }

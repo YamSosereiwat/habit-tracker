@@ -21,8 +21,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return ListenableBuilder(
       listenable: habitProvider,
       builder: (context, _) {
-        final activeHabits =
-            habitProvider.habits.where((habit) => habit.isActive).toList();
+        final activeHabits = habitProvider.habits
+            .where((habit) => habit.isActive)
+            .toList();
         final completionDates = <DateTime>{
           for (final habit in activeHabits)
             for (final completion in habit.completions)
@@ -46,8 +47,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Text(
                     'Your consistency, at a glance',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   CalendarWidget(
@@ -70,15 +71,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Expanded(
                         child: Text(
                           _dateHeading(_selectedDate),
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
                       if (plannedHabits.isNotEmpty)
                         Text(
                           '$completedCount / ${plannedHabits.length}',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -90,8 +91,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const EmptyState(
                       icon: Icons.calendar_month_outlined,
                       title: 'Nothing on the calendar yet',
-                      message:
-                          'Once you have habits and completions, your activity will appear here.',
+                      message: 'Once you have habits and completions, your activity will appear here.',
                     )
                   else if (plannedHabits.isEmpty)
                     const EmptyState(
@@ -103,8 +103,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ...plannedHabits.map(
                       (habit) => _CalendarHabitTile(
                         habit: habit,
-                        completed:
-                            habitProvider.isCompletedOn(habit, _selectedDate),
+                        completed: habitProvider.isCompletedOn(
+                          habit,
+                          _selectedDate,
+                        ),
                       ),
                     ),
                 ],
@@ -127,10 +129,7 @@ class _CalendarHabitTile extends StatelessWidget {
   final HabitModel habit;
   final bool completed;
 
-  const _CalendarHabitTile({
-    required this.habit,
-    required this.completed,
-  });
+  const _CalendarHabitTile({required this.habit, required this.completed});
 
   @override
   Widget build(BuildContext context) {

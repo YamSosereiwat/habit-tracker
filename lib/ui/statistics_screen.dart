@@ -21,8 +21,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return ListenableBuilder(
       listenable: habitProvider,
       builder: (context, _) {
-        final habits =
-            habitProvider.habits.where((habit) => habit.isActive).toList();
+        final habits = habitProvider.habits
+            .where((habit) => habit.isActive)
+            .toList();
         final summary = _summarize(habits, _rangeDays);
         final bestStreak = habits
             .map(habitProvider.calculateCurrentStreak)
@@ -39,8 +40,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   Text(
                     'Small wins add up. Here is your progress.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   SegmentedButton<int>(
@@ -58,8 +59,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     const EmptyState(
                       icon: Icons.insights_outlined,
                       title: 'Your progress starts here',
-                      message:
-                          'Add habits and record completions to see your streaks and completion rate.',
+                      message: 'Add habits and record completions to see your streaks and completion rate.',
                     )
                   else ...[
                     ProgressCard(
@@ -80,16 +80,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     const SizedBox(height: 24),
                     Text(
                       'Last 7 days',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       'Completed planned habits by day',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     _WeeklyBars(data: _summarizeByDay(habits)),
@@ -215,9 +214,9 @@ class _WeeklyBars extends StatelessWidget {
                       Text(
                         labels[index],
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),

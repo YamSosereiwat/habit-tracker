@@ -4,11 +4,7 @@ class StreakCard extends StatelessWidget {
   final int streak;
   final String subtitle;
 
-  const StreakCard({
-    super.key,
-    required this.streak,
-    required this.subtitle,
-  });
+  const StreakCard({super.key, required this.streak, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -35,16 +31,14 @@ class StreakCard extends StatelessWidget {
                 children: [
                   Text(
                     'Current streak',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -52,16 +46,15 @@ class StreakCard extends StatelessWidget {
             Text(
               '$streak',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: colors.tertiary,
-                    fontWeight: FontWeight.w800,
-                  ),
+                color: colors.tertiary,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(width: 4),
             Text(
               'days',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),

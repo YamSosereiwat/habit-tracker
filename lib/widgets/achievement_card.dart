@@ -45,16 +45,14 @@ class AchievementCard extends StatelessWidget {
                 children: [
                   Text(
                     achievement.title,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     achievement.description,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   const SizedBox(height: 7),
                   Text(
@@ -62,9 +60,11 @@ class AchievementCard extends StatelessWidget {
                         ? '$habitTitle · Unlocked ${_formatDate(unlockedAt)}'
                         : '$habitTitle · ${achievement.requiredStreakDays}-day streak',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: unlocked ? colors.tertiary : colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: unlocked
+                          ? colors.tertiary
+                          : colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -77,6 +77,5 @@ class AchievementCard extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime date) =>
-      '${date.day}/${date.month}/${date.year}';
+  String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
 }

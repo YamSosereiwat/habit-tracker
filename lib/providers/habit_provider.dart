@@ -2,36 +2,42 @@ import 'package:flutter/material.dart';
 
 import '../models/habit_model.dart';
 import '../models/habit_completion.dart';
+import '../services/habit_service_impl.dart';
 
 class HabitProvider extends ChangeNotifier {
-  final List<HabitModel> _habits = [];
+  final HabitServiceImpl _habitService;
 
-  List<HabitModel> get habits => List.unmodifiable(_habits);
+  HabitProvider({HabitServiceImpl? habitService})
+    : _habitService = habitService ?? HabitServiceImpl();
+
+  List<HabitModel> get habits {
+    return _habitService.findHabit('');
+  }
 
   List<HabitModel> get todaysHabits {
     final weekday = DateTime.now().weekday;
-    return _habits
-        .where((habit) => habit.isActive && habit.plannedDays.contains(weekday))
-        .toList();
+
+    return habits.where((habit) {
+      return habit.isActive && habit.plannedDays.contains(weekday);
+    }).toList();
   }
 
-  int get completedToday =>
-      todaysHabits.where(isCompletedToday).length;
+  int get completedToday {
+    return todaysHabits.where(isCompletedToday).length;
+  }
 
   void addHabit(HabitModel habit) {
-    _habits.add(habit);
+    _habitService.addHabit(habit);
     notifyListeners();
   }
 
   void updateHabit(HabitModel habit) {
-    final index = _habits.indexWhere((item) => item.id == habit.id);
-    if (index == -1) return;
-    _habits[index] = habit;
+    _habitService.editHabit(habit);
     notifyListeners();
   }
 
   void deleteHabit(String habitId) {
-    _habits.removeWhere((habit) => habit.id == habitId);
+    _habitService.deleteHabit(habitId);
     notifyListeners();
   }
 
@@ -39,12 +45,14 @@ class HabitProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isCompletedToday(HabitModel habit) =>
-      isCompletedOn(habit, DateTime.now());
+  bool isCompletedToday(HabitModel habit) {
+    return isCompletedOn(habit, DateTime.now());
+  }
 
   bool isCompletedOn(HabitModel habit, DateTime date) {
     return habit.completions.any((completion) {
       final completed = completion.completedAt;
+
       return completed.year == date.year &&
           completed.month == date.month &&
           completed.day == date.day;
@@ -52,51 +60,34 @@ class HabitProvider extends ChangeNotifier {
   }
 
   void toggleHabit(String habitId) {
-    final index = _habits.indexWhere((habit) => habit.id == habitId);
-    if (index == -1) return;
+    final habit = _habitService.getHabit(habitId);
 
-    final habit = _habits[index];
-    final completions = List<HabitCompletion>.from(habit.completions);
-    if (isCompletedToday(habit)) {
-      completions.removeWhere((completion) {
-        final completed = completion.completedAt;
-        final today = DateTime.now();
-        return completed.year == today.year &&
-            completed.month == today.month &&
-            completed.day == today.day;
-      });
+    if (habit == null) return;
+
+    final now = DateTime.now();
+
+    if (isCompletedOn(habit, now)) {
+      _habitService.removeCompletion(habitId, now);
     } else {
-      final now = DateTime.now();
-      completions.add(HabitCompletion(completedAt: now));
+      _habitService.markHabitComplete(
+        habitId,
+        HabitCompletion(completedAt: now),
+      );
     }
 
-    _habits[index] = HabitModel(
-      id: habit.id,
-      title: habit.title,
-      description: habit.description,
-      categoryId: habit.categoryId,
-      createdAt: habit.createdAt,
-      plannedDays: habit.plannedDays,
-      isActive: habit.isActive,
-      completions: completions,
-      achievements: habit.achievements,
-    );
     notifyListeners();
   }
 
   int calculateCurrentStreak(HabitModel habit) {
-    var date = DateTime.now();
-    var streak = 0;
+    return _habitService.calculateCurrentStreak(habit);
+  }
 
-    if (!isCompletedOn(habit, date)) {
-      date = date.subtract(const Duration(days: 1));
-    }
-
-    while (isCompletedOn(habit, date)) {
-      streak++;
-      date = date.subtract(const Duration(days: 1));
-    }
-    return streak;
+  double calculateCompletionRate(
+    HabitModel habit,
+    DateTime startDate,
+    DateTime endDate,
+  ) {
+    return _habitService.calculateCompletionRate(habit, startDate, endDate);
   }
 }
 

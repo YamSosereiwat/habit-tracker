@@ -18,8 +18,8 @@ class SettingsScreen extends StatelessWidget {
               Text(
                 'Make your space feel right for you.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 20),
               Card(
@@ -37,10 +37,8 @@ class SettingsScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           Text(
                             'Appearance',
-                            style:
-                                Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                         ],
                       ),
@@ -48,9 +46,8 @@ class SettingsScreen extends StatelessWidget {
                       Text(
                         'Choose how Habit Tracker looks on this device.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color:
-                                  Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       ListenableBuilder(
@@ -89,8 +86,9 @@ class SettingsScreen extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor:
-                        Theme.of(context).colorScheme.primaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
                     child: Icon(
                       Icons.spa_outlined,
                       color: Theme.of(context).colorScheme.primary,
@@ -100,7 +98,9 @@ class SettingsScreen extends StatelessWidget {
                     'Habit Tracker',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: const Text('Build better days, one habit at a time.'),
+                  subtitle: const Text(
+                    'Build better days, one habit at a time.',
+                  ),
                 ),
               ),
             ],

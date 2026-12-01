@@ -29,7 +29,9 @@ class Achievement {
       title: map['title'],
       description: map['description'],
       requiredStreakDays: map['requiredStreakDays'],
-      unlockedAt: map['unlockedAt'] == null ? null : DateTime.parse(map['unlockedAt']),
+      unlockedAt: map['unlockedAt'] == null
+          ? null
+          : DateTime.parse(map['unlockedAt']),
     );
   }
 }

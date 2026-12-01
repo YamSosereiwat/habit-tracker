@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'providers/theme_provider.dart';
-import 'screens/home_screen.dart';
+import 'ui/home_screen.dart';
 import 'themes/app_theme.dart';
 
 class HabitTrackerApp extends StatelessWidget {

@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:habit_tracker/models/habit_model.dart';
@@ -34,14 +33,8 @@ void main() {
   }
 
   // Helper to create completions.
-  HabitCompletion createCompletion(
-    DateTime date, {
-    String? note,
-  }) {
-    return HabitCompletion(
-      completedAt: date,
-      note: note,
-    );
+  HabitCompletion createCompletion(DateTime date, {String? note}) {
+    return HabitCompletion(completedAt: date, note: note);
   }
 
   // --------------------------------------------------
@@ -60,37 +53,25 @@ void main() {
     test('Should reject an empty habit ID', () {
       final habit = createHabit(id: '');
 
-      expect(
-        () => habitService.addHabit(habit),
-        throwsArgumentError,
-      );
+      expect(() => habitService.addHabit(habit), throwsArgumentError);
     });
 
     test('Should reject an empty habit title', () {
       final habit = createHabit(title: '   ');
 
-      expect(
-        () => habitService.addHabit(habit),
-        throwsArgumentError,
-      );
+      expect(() => habitService.addHabit(habit), throwsArgumentError);
     });
 
     test('Should reject empty planned days', () {
       final habit = createHabit(plannedDays: {});
 
-      expect(
-        () => habitService.addHabit(habit),
-        throwsArgumentError,
-      );
+      expect(() => habitService.addHabit(habit), throwsArgumentError);
     });
 
     test('Should reject an invalid weekday', () {
       final habit = createHabit(plannedDays: {1, 8});
 
-      expect(
-        () => habitService.addHabit(habit),
-        throwsArgumentError,
-      );
+      expect(() => habitService.addHabit(habit), throwsArgumentError);
     });
 
     test('Should reject duplicate habit IDs', () {
@@ -99,10 +80,7 @@ void main() {
 
       habitService.addHabit(habit1);
 
-      expect(
-        () => habitService.addHabit(habit2),
-        throwsArgumentError,
-      );
+      expect(() => habitService.addHabit(habit2), throwsArgumentError);
     });
   });
 
@@ -114,9 +92,7 @@ void main() {
     test('Should update an existing habit', () {
       habitService.addHabit(createHabit());
 
-      final updatedHabit = createHabit(
-        title: 'Morning Exercise',
-      );
+      final updatedHabit = createHabit(title: 'Morning Exercise');
 
       habitService.editHabit(updatedHabit);
 
@@ -129,10 +105,7 @@ void main() {
     test('Should reject editing a missing habit', () {
       final habit = createHabit(id: 'missing');
 
-      expect(
-        () => habitService.editHabit(habit),
-        throwsStateError,
-      );
+      expect(() => habitService.editHabit(habit), throwsStateError);
     });
 
     test('Should reject invalid habit data', () {
@@ -140,10 +113,7 @@ void main() {
 
       final invalidHabit = createHabit(title: '');
 
-      expect(
-        () => habitService.editHabit(invalidHabit),
-        throwsArgumentError,
-      );
+      expect(() => habitService.editHabit(invalidHabit), throwsArgumentError);
     });
   });
 
@@ -161,17 +131,11 @@ void main() {
     });
 
     test('Should reject deleting a missing habit', () {
-      expect(
-        () => habitService.deleteHabit('missing'),
-        throwsStateError,
-      );
+      expect(() => habitService.deleteHabit('missing'), throwsStateError);
     });
 
     test('Should reject an empty habit ID', () {
-      expect(
-        () => habitService.deleteHabit(''),
-        throwsArgumentError,
-      );
+      expect(() => habitService.deleteHabit(''), throwsArgumentError);
     });
   });
 
@@ -185,24 +149,15 @@ void main() {
 
       habitService.addHabit(habit);
 
-      expect(
-        habitService.getHabit('habit_1'),
-        equals(habit),
-      );
+      expect(habitService.getHabit('habit_1'), equals(habit));
     });
 
     test('Should return null for a missing habit', () {
-      expect(
-        habitService.getHabit('missing'),
-        isNull,
-      );
+      expect(habitService.getHabit('missing'), isNull);
     });
 
     test('Should reject an empty habit ID', () {
-      expect(
-        () => habitService.getHabit(''),
-        throwsArgumentError,
-      );
+      expect(() => habitService.getHabit(''), throwsArgumentError);
     });
   });
 
@@ -221,11 +176,7 @@ void main() {
       );
 
       habitService.addHabit(
-        createHabit(
-          id: '2',
-          title: 'Reading',
-          description: 'Read books daily',
-        ),
+        createHabit(id: '2', title: 'Reading', description: 'Read books daily'),
       );
     });
 
@@ -282,48 +233,31 @@ void main() {
     });
 
     test('Should reject completion for an inactive habit', () {
-      habitService.addHabit(
-        createHabit(
-          isActive: false,
-          plannedDays: {1},
-        ),
-      );
+      habitService.addHabit(createHabit(isActive: false, plannedDays: {1}));
 
-      final completion = createCompletion(
-        DateTime(2026, 11, 23),
-      );
+      final completion = createCompletion(DateTime(2026, 11, 23));
 
       expect(
-        () => habitService.markHabitComplete(
-          'habit_1',
-          completion,
-        ),
+        () => habitService.markHabitComplete('habit_1', completion),
         throwsStateError,
       );
     });
 
     test('Should reject completion on an unplanned day', () {
-      habitService.addHabit(
-        createHabit(plannedDays: {1}),
-      );
+      habitService.addHabit(createHabit(plannedDays: {1}));
 
       final completion = createCompletion(
         DateTime(2026, 11, 24), // Tuesday
       );
 
       expect(
-        () => habitService.markHabitComplete(
-          'habit_1',
-          completion,
-        ),
+        () => habitService.markHabitComplete('habit_1', completion),
         throwsStateError,
       );
     });
 
     test('Should reject duplicate completion on the same date', () {
-      habitService.addHabit(
-        createHabit(plannedDays: {1}),
-      );
+      habitService.addHabit(createHabit(plannedDays: {1}));
 
       habitService.markHabitComplete(
         'habit_1',
@@ -365,10 +299,7 @@ void main() {
         createCompletion(DateTime(2026, 11, 23)),
       );
 
-      habitService.removeCompletion(
-        'habit_1',
-        DateTime(2026, 11, 23),
-      );
+      habitService.removeCompletion('habit_1', DateTime(2026, 11, 23));
 
       expect(habit.completions, isEmpty);
     });
@@ -377,20 +308,14 @@ void main() {
       habitService.addHabit(createHabit());
 
       expect(
-        () => habitService.removeCompletion(
-          'habit_1',
-          DateTime(2026, 11, 23),
-        ),
+        () => habitService.removeCompletion('habit_1', DateTime(2026, 11, 23)),
         throwsStateError,
       );
     });
 
     test('Should reject removing completion from a missing habit', () {
       expect(
-        () => habitService.removeCompletion(
-          'missing',
-          DateTime(2026, 11, 23),
-        ),
+        () => habitService.removeCompletion('missing', DateTime(2026, 11, 23)),
         throwsStateError,
       );
     });
@@ -422,10 +347,7 @@ void main() {
       );
 
       expect(result.length, equals(1));
-      expect(
-        result.first.completedAt.day,
-        equals(23),
-      );
+      expect(result.first.completedAt.day, equals(23));
     });
 
     test('Should return an empty list when no completion exists', () {
@@ -441,10 +363,8 @@ void main() {
 
     test('Should reject a missing habit', () {
       expect(
-        () => habitService.getCalendarEntries(
-          'missing',
-          DateTime(2026, 11, 23),
-        ),
+        () =>
+            habitService.getCalendarEntries('missing', DateTime(2026, 11, 23)),
         throwsStateError,
       );
     });
@@ -458,126 +378,68 @@ void main() {
     test('Should return zero when there are no completions', () {
       final habit = createHabit();
 
-      expect(
-        habitService.calculateCurrentStreak(habit),
-        equals(0),
-      );
+      expect(habitService.calculateCurrentStreak(habit), equals(0));
     });
 
     test('Should count completed planned days', () {
       final today = DateTime.now();
 
-      final todayDate = DateTime(
-        today.year,
-        today.month,
-        today.day,
-      );
+      final todayDate = DateTime(today.year, today.month, today.day);
 
-      final habit = createHabit(
-        plannedDays: {todayDate.weekday},
-      );
+      final habit = createHabit(plannedDays: {todayDate.weekday});
 
-      habit.completions.add(
-        createCompletion(todayDate),
-      );
+      habit.completions.add(createCompletion(todayDate));
 
-      expect(
-        habitService.calculateCurrentStreak(habit),
-        equals(1),
-      );
+      expect(habitService.calculateCurrentStreak(habit), equals(1));
     });
 
     test('Should return zero when today is planned but not completed '
         'and yesterday was not completed', () {
       final today = DateTime.now();
 
-      final todayDate = DateTime(
-        today.year,
-        today.month,
-        today.day,
-      );
+      final todayDate = DateTime(today.year, today.month, today.day);
 
-      final habit = createHabit(
-        plannedDays: {todayDate.weekday},
-      );
+      final habit = createHabit(plannedDays: {todayDate.weekday});
 
-      expect(
-        habitService.calculateCurrentStreak(habit),
-        equals(0),
-      );
+      expect(habitService.calculateCurrentStreak(habit), equals(0));
     });
 
     test('Should skip unplanned days when calculating streak', () {
       final today = DateTime.now();
 
-      final todayDate = DateTime(
-        today.year,
-        today.month,
-        today.day,
-      );
+      final todayDate = DateTime(today.year, today.month, today.day);
 
-      final yesterday = todayDate.subtract(
-        const Duration(days: 1),
-      );
+      final yesterday = todayDate.subtract(const Duration(days: 1));
 
-      final twoDaysAgo = todayDate.subtract(
-        const Duration(days: 2),
-      );
+      final twoDaysAgo = todayDate.subtract(const Duration(days: 2));
 
       final habit = createHabit(
-        plannedDays: {
-          yesterday.weekday,
-          twoDaysAgo.weekday,
-        },
+        plannedDays: {yesterday.weekday, twoDaysAgo.weekday},
       );
 
-      habit.completions.add(
-        createCompletion(yesterday),
-      );
+      habit.completions.add(createCompletion(yesterday));
 
-      habit.completions.add(
-        createCompletion(twoDaysAgo),
-      );
+      habit.completions.add(createCompletion(twoDaysAgo));
 
-      expect(
-        habitService.calculateCurrentStreak(habit),
-        equals(2),
-      );
+      expect(habitService.calculateCurrentStreak(habit), equals(2));
     });
 
     test('Should break streak after a missed planned day', () {
       final today = DateTime.now();
 
-      final todayDate = DateTime(
-        today.year,
-        today.month,
-        today.day,
-      );
+      final todayDate = DateTime(today.year, today.month, today.day);
 
-      final yesterday = todayDate.subtract(
-        const Duration(days: 1),
-      );
+      final yesterday = todayDate.subtract(const Duration(days: 1));
 
-      final twoDaysAgo = todayDate.subtract(
-        const Duration(days: 2),
-      );
+      final twoDaysAgo = todayDate.subtract(const Duration(days: 2));
 
       final habit = createHabit(
-        plannedDays: {
-          todayDate.weekday,
-          yesterday.weekday,
-          twoDaysAgo.weekday,
-        },
+        plannedDays: {todayDate.weekday, yesterday.weekday, twoDaysAgo.weekday},
       );
 
-      habit.completions.add(
-        createCompletion(twoDaysAgo),
-      );
+      habit.completions.add(createCompletion(twoDaysAgo));
 
-      expect(
-        habitService.calculateCurrentStreak(habit),
-        equals(0),
-      );
+      expect(habitService.calculateCurrentStreak(habit), equals(0));
     });
   });
 
@@ -587,21 +449,13 @@ void main() {
 
   group('Calculate Completion Rate', () {
     test('Should return 100 percent when all planned days are completed', () {
-      final habit = createHabit(
-        plannedDays: {1, 2, 3},
-      );
+      final habit = createHabit(plannedDays: {1, 2, 3});
 
-      habit.completions.add(
-        createCompletion(DateTime(2026, 11, 23)),
-      );
+      habit.completions.add(createCompletion(DateTime(2026, 11, 23)));
 
-      habit.completions.add(
-        createCompletion(DateTime(2026, 11, 24)),
-      );
+      habit.completions.add(createCompletion(DateTime(2026, 11, 24)));
 
-      habit.completions.add(
-        createCompletion(DateTime(2026, 11, 25)),
-      );
+      habit.completions.add(createCompletion(DateTime(2026, 11, 25)));
 
       final result = habitService.calculateCompletionRate(
         habit,
@@ -613,13 +467,9 @@ void main() {
     });
 
     test('Should return partial completion percentage', () {
-      final habit = createHabit(
-        plannedDays: {1, 2, 3},
-      );
+      final habit = createHabit(plannedDays: {1, 2, 3});
 
-      habit.completions.add(
-        createCompletion(DateTime(2026, 11, 23)),
-      );
+      habit.completions.add(createCompletion(DateTime(2026, 11, 23)));
 
       final result = habitService.calculateCompletionRate(
         habit,
@@ -631,9 +481,7 @@ void main() {
     });
 
     test('Should return zero when no planned days are completed', () {
-      final habit = createHabit(
-        plannedDays: {1, 2, 3},
-      );
+      final habit = createHabit(plannedDays: {1, 2, 3});
 
       final result = habitService.calculateCompletionRate(
         habit,
@@ -645,9 +493,7 @@ void main() {
     });
 
     test('Should return zero when date range has no planned days', () {
-      final habit = createHabit(
-        plannedDays: {1},
-      );
+      final habit = createHabit(plannedDays: {1});
 
       // November 24, 2026 is Tuesday.
       final result = habitService.calculateCompletionRate(
@@ -673,13 +519,9 @@ void main() {
     });
 
     test('Should count the start and end dates inclusively', () {
-      final habit = createHabit(
-        plannedDays: {1, 2, 3},
-      );
+      final habit = createHabit(plannedDays: {1, 2, 3});
 
-      habit.completions.add(
-        createCompletion(DateTime(2026, 11, 23)),
-      );
+      habit.completions.add(createCompletion(DateTime(2026, 11, 23)));
 
       final result = habitService.calculateCompletionRate(
         habit,

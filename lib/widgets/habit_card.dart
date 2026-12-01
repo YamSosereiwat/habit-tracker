@@ -20,20 +20,37 @@ class HabitCard extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
-          backgroundColor: completed ? Colors.green.withValues(alpha: .12) :
-              Theme.of(context).colorScheme.primary.withValues(alpha: .12),
-          child: Icon(completed ? Icons.check : Icons.flag_outlined,
-              color: completed ? Colors.green : Theme.of(context).colorScheme.primary),
+          backgroundColor: completed
+              ? Colors.green.withValues(alpha: .12)
+              : Theme.of(context).colorScheme.primary.withValues(alpha: .12),
+          child: Icon(
+            completed ? Icons.check : Icons.flag_outlined,
+            color: completed
+                ? Colors.green
+                : Theme.of(context).colorScheme.primary,
+          ),
         ),
-        title: Text(habit.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(streak > 0 ? '${streak} day streak' :
-            (habit.description.isEmpty ? 'Your daily habit' : habit.description),
-            maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          habit.title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          streak > 0
+              ? '$streak day streak'
+              : (habit.description.isEmpty
+                    ? 'Your daily habit'
+                    : habit.description),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: IconButton(
           tooltip: completed ? 'Mark as not completed' : 'Mark as completed',
           onPressed: () => provider.toggleHabit(habit.id),
-          icon: Icon(completed ? Icons.check_circle : Icons.circle_outlined,
-              color: completed ? Colors.green : null, size: 28),
+          icon: Icon(
+            completed ? Icons.check_circle : Icons.circle_outlined,
+            color: completed ? Colors.green : null,
+            size: 28,
+          ),
         ),
       ),
     );

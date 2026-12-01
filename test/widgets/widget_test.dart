@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../lib/widgets/calendar_widget.dart';
+import 'package:habit_tracker/widgets/calendar_widget.dart';
 
 void main() {
   testWidgets('calendar changes month and selects a date', (tester) async {
