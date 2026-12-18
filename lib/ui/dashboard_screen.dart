@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../providers/habit_provider.dart';
@@ -19,9 +20,11 @@ class DashboardScreen extends StatelessWidget {
         final habits = habitProvider.todaysHabits;
         final completed = habitProvider.completedToday;
         final total = habits.length;
+
         final streak = habitProvider.habits
             .map(habitProvider.calculateCurrentStreak)
             .fold<int>(0, (best, current) => current > best ? current : best);
+
         final greeting = _greeting();
 
         return Scaffold(
@@ -32,9 +35,8 @@ class DashboardScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 16),
                 child: CircleAvatar(
                   radius: 18,
-                  backgroundColor: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
                   child: Icon(
                     Icons.spa_outlined,
                     size: 19,
@@ -44,6 +46,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
+
           body: SafeArea(
             top: false,
             child: Center(
@@ -53,21 +56,26 @@ class DashboardScreen extends StatelessWidget {
                   onRefresh: () async => habitProvider.refresh(),
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
                     children: [
                       Text(
                         greeting,
-                        style: Theme.of(context).textTheme.headlineSmall
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         _dateLabel(DateTime.now()),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
                       const SizedBox(height: 22),
+
                       ProgressCard(
                         title: "Today's progress",
                         value: '$completed / $total',
@@ -77,26 +85,34 @@ class DashboardScreen extends StatelessWidget {
                         progress: total == 0 ? 0 : completed / total,
                         icon: Icons.check_circle_outline,
                       ),
+
                       const SizedBox(height: 12),
+
                       StreakCard(
                         streak: streak,
                         subtitle: streak == 0
                             ? 'Complete a habit to start your streak'
                             : 'Keep showing up, one day at a time',
                       ),
+
                       const SizedBox(height: 28),
+
                       Row(
                         children: [
                           Expanded(
                             child: Text(
                               "Today's habits",
-                              style: Theme.of(context).textTheme.titleLarge
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
                           Text(
                             '$total ${total == 1 ? 'habit' : 'habits'}',
-                            style: Theme.of(context).textTheme.labelLarge
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -105,19 +121,15 @@ class DashboardScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 12),
+
                       if (habits.isEmpty)
-                        EmptyState(
+                        const EmptyState(
                           icon: Icons.event_note_outlined,
                           title: 'A fresh start',
-                          message: 'There are no habits planned for today. Add a habit or update its planned days to see it here.',
-                          actionLabel: 'Add a habit',
-                          onAction: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const AddHabitScreen(),
-                            ),
-                          ),
+                          message:
+                              'There are no habits planned for today. Add a habit or update its planned days to see it here.',
                         )
                       else
                         ...habits.map(
@@ -140,6 +152,25 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ),
+
+          // Always visible, even when there are no habits.
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.endFloat,
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.only(right: 12, bottom: 12),
+            child: FloatingActionButton(
+              tooltip: 'Add habit',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AddHabitScreen(),
+                  ),
+                );
+              },
+              child: const Icon(Icons.add),
+            ),
+          ),
         );
       },
     );
@@ -147,6 +178,7 @@ class DashboardScreen extends StatelessWidget {
 
   String _greeting() {
     final hour = DateTime.now().hour;
+
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
@@ -162,6 +194,7 @@ class DashboardScreen extends StatelessWidget {
       'Saturday',
       'Sunday',
     ];
+
     const months = [
       'January',
       'February',
@@ -176,6 +209,8 @@ class DashboardScreen extends StatelessWidget {
       'November',
       'December',
     ];
-    return '${weekdays[date.weekday - 1]}, ${months[date.month - 1]} ${date.day}';
+
+    return '${weekdays[date.weekday - 1]}, '
+        '${months[date.month - 1]} ${date.day}';
   }
 }
