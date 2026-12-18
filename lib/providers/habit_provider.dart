@@ -3,12 +3,22 @@ import 'package:flutter/material.dart';
 import '../models/habit_model.dart';
 import '../models/habit_completion.dart';
 import '../services/habit_service_impl.dart';
+import '../services/storage_service.dart';
+import '../services/shared_preferences_storage_service.dart';
 
 class HabitProvider extends ChangeNotifier {
   final HabitServiceImpl _habitService;
+  final StorageService _storageService;
 
-  HabitProvider({HabitServiceImpl? habitService})
-    : _habitService = habitService ?? HabitServiceImpl();
+  bool _isInitialized = false;
+
+  bool get isInitialized => _isInitialized;
+
+  HabitProvider({
+    HabitServiceImpl? habitService,
+    StorageService? storageService,
+  }) : _habitService = habitService ?? HabitServiceImpl(),
+       _storageService = storageService ?? SharedPreferencesStorageService();
 
   List<HabitModel> get habits {
     return _habitService.findHabit('');
@@ -26,19 +36,56 @@ class HabitProvider extends ChangeNotifier {
     return todaysHabits.where(isCompletedToday).length;
   }
 
-  void addHabit(HabitModel habit) {
+  Future<void> initialize() async {
+    if (_isInitialized) return;
+
+    try {
+      final savedHabits = await _storageService.loadHabits();
+
+      _habitService.restoreHabits(savedHabits);
+
+      _isInitialized = true;
+      notifyListeners();
+    } catch (error) {
+      debugPrint('Failed to load habits: $error');
+      rethrow;
+    }
+  }
+
+  Future<void> addHabit(HabitModel habit) async {
     _habitService.addHabit(habit);
     notifyListeners();
+
+    try {
+      await _storageService.saveHabit(habit);
+    } catch (error) {
+      debugPrint('Failed to save new habit: $error');
+      rethrow;
+    }
   }
 
-  void updateHabit(HabitModel habit) {
+  Future<void> updateHabit(HabitModel habit) async {
     _habitService.editHabit(habit);
     notifyListeners();
+
+    try {
+      await _storageService.saveHabit(habit);
+    } catch (error) {
+      debugPrint('Failed to update habit: $error');
+      rethrow;
+    }
   }
 
-  void deleteHabit(String habitId) {
+  Future<void> deleteHabit(String habitId) async {
     _habitService.deleteHabit(habitId);
     notifyListeners();
+
+    try {
+      await _storageService.deleteHabit(habitId);
+    } catch (error) {
+      debugPrint('Failed to delete habit: $error');
+      rethrow;
+    }
   }
 
   void refresh() {
@@ -59,7 +106,7 @@ class HabitProvider extends ChangeNotifier {
     });
   }
 
-  void toggleHabit(String habitId) {
+  Future<void> toggleHabit(String habitId) async {
     final habit = _habitService.getHabit(habitId);
 
     if (habit == null) return;
@@ -76,6 +123,13 @@ class HabitProvider extends ChangeNotifier {
     }
 
     notifyListeners();
+
+    try {
+      await _storageService.saveHabit(habit);
+    } catch (error) {
+      debugPrint('Failed to save habit completion: $error');
+      rethrow;
+    }
   }
 
   int calculateCurrentStreak(HabitModel habit) {

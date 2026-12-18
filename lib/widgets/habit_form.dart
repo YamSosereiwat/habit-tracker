@@ -29,6 +29,8 @@ class _HabitFormState extends State<HabitForm> {
   String selectedCategory = 'Personal';
   Set<int> selectedDays = {};
 
+  bool isSaving = false;
+
   bool get isEditing => widget.habit != null;
 
   @override
@@ -40,9 +42,11 @@ class _HabitFormState extends State<HabitForm> {
     if (habit != null) {
       _titleController.text = habit.title;
       _descriptionController.text = habit.description;
+
       selectedCategory = categories.contains(habit.categoryId)
           ? habit.categoryId
           : 'Personal';
+
       selectedDays = Set<int>.from(habit.plannedDays);
     } else {
       selectedDays = {1, 2, 3, 4, 5, 6, 7};
@@ -66,7 +70,9 @@ class _HabitFormState extends State<HabitForm> {
     });
   }
 
-  void saveHabit() {
+  Future<void> saveHabit() async {
+    if (isSaving) return;
+
     if (!_formKey.currentState!.validate()) return;
 
     if (selectedDays.isEmpty) {
@@ -76,34 +82,54 @@ class _HabitFormState extends State<HabitForm> {
       return;
     }
 
-    final existingHabit = widget.habit;
+    setState(() {
+      isSaving = true;
+    });
 
-    if (existingHabit == null) {
-      final habit = HabitModel(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
-        title: _titleController.text.trim(),
-        description: _descriptionController.text.trim(),
-        categoryId: selectedCategory,
-        createdAt: DateTime.now(),
-        plannedDays: Set<int>.from(selectedDays),
-        isActive: true,
-        completions: [],
-        achievements: [],
-      );
+    try {
+      final existingHabit = widget.habit;
 
-      habitProvider.addHabit(habit);
-    } else {
-      final updatedHabit = existingHabit.copyWith(
-        title: _titleController.text.trim(),
-        description: _descriptionController.text.trim(),
-        categoryId: selectedCategory,
-        plannedDays: Set<int>.from(selectedDays),
-      );
+      if (existingHabit == null) {
+        final habit = HabitModel(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          title: _titleController.text.trim(),
+          description: _descriptionController.text.trim(),
+          categoryId: selectedCategory,
+          createdAt: DateTime.now(),
+          plannedDays: Set<int>.from(selectedDays),
+          isActive: true,
+          completions: [],
+          achievements: [],
+        );
 
-      habitProvider.updateHabit(updatedHabit);
+        await habitProvider.addHabit(habit);
+      } else {
+        final updatedHabit = existingHabit.copyWith(
+          title: _titleController.text.trim(),
+          description: _descriptionController.text.trim(),
+          categoryId: selectedCategory,
+          plannedDays: Set<int>.from(selectedDays),
+        );
+
+        await habitProvider.updateHabit(updatedHabit);
+      }
+
+      if (!mounted) return;
+
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to save habit: $error')));
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
     }
-
-    Navigator.pop(context);
   }
 
   InputDecoration _inputDecoration({
@@ -218,7 +244,6 @@ class _HabitFormState extends State<HabitForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Page introduction
               Padding(
                 padding: const EdgeInsets.only(bottom: 24),
                 child: Column(
@@ -245,7 +270,6 @@ class _HabitFormState extends State<HabitForm> {
                 ),
               ),
 
-              // Habit information card
               Card(
                 elevation: 0,
                 color: colors.surface,
@@ -260,7 +284,6 @@ class _HabitFormState extends State<HabitForm> {
                         'Habit information',
                         'Give your habit a name and some details.',
                       ),
-
                       const SizedBox(height: 24),
 
                       _fieldLabel('Habit name', required: true),
@@ -309,13 +332,15 @@ class _HabitFormState extends State<HabitForm> {
                             child: Text(category),
                           );
                         }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              selectedCategory = value;
-                            });
-                          }
-                        },
+                        onChanged: isSaving
+                            ? null
+                            : (value) {
+                                if (value != null) {
+                                  setState(() {
+                                    selectedCategory = value;
+                                  });
+                                }
+                              },
                       ),
                     ],
                   ),
@@ -324,7 +349,6 @@ class _HabitFormState extends State<HabitForm> {
 
               const SizedBox(height: 18),
 
-              // Schedule card
               Card(
                 elevation: 0,
                 color: colors.surface,
@@ -339,14 +363,13 @@ class _HabitFormState extends State<HabitForm> {
                         'Habit schedule',
                         'Select the days you plan to do this habit.',
                       ),
-
                       const SizedBox(height: 24),
 
                       _fieldLabel('Repeat on'),
 
                       WeekdaySelector(
                         selectedDays: selectedDays,
-                        onDayTap: toggleDay,
+                        onDayTap: isSaving ? (_) {} : toggleDay,
                       ),
 
                       const SizedBox(height: 12),
@@ -375,17 +398,26 @@ class _HabitFormState extends State<HabitForm> {
 
               const SizedBox(height: 24),
 
-              // Save button
               SizedBox(
                 width: double.infinity,
                 height: 54,
                 child: FilledButton.icon(
-                  onPressed: saveHabit,
-                  icon: Icon(
-                    isEditing ? Icons.save_outlined : Icons.add_rounded,
-                  ),
+                  onPressed: isSaving ? null : saveHabit,
+                  icon: isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          isEditing ? Icons.save_outlined : Icons.add_rounded,
+                        ),
                   label: Text(
-                    isEditing ? 'Save Changes' : 'Create Habit',
+                    isSaving
+                        ? 'Saving...'
+                        : isEditing
+                        ? 'Save Changes'
+                        : 'Create Habit',
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -398,7 +430,7 @@ class _HabitFormState extends State<HabitForm> {
 
               Center(
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: isSaving ? null : () => Navigator.pop(context),
                   child: const Text('Cancel'),
                 ),
               ),

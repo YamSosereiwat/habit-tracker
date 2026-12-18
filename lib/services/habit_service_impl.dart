@@ -23,6 +23,12 @@ class HabitServiceImpl implements HabitService {
     }
   }
 
+  void restoreHabits(List<HabitModel> savedHabits) {
+    _habits
+      ..clear()
+      ..addAll(savedHabits);
+  }
+
   HabitModel _getRequiredHabit(String habitId) {
     if (habitId.trim().isEmpty) {
       throw ArgumentError('Habit ID cannot be empty');

@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'providers/habit_provider.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await habitProvider.initialize();
+
   runApp(const HabitTrackerApp());
 }
