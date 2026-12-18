@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/habit_model.dart';
@@ -23,9 +22,7 @@ class HabitDetailScreen extends StatelessWidget {
   void _editHabit(BuildContext context) {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => EditHabitScreen(habit: habit),
-      ),
+      MaterialPageRoute(builder: (_) => EditHabitScreen(habit: habit)),
     );
   }
 
@@ -285,9 +282,7 @@ class HabitDetailScreen extends StatelessWidget {
                 child: completions.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(24),
-                        child: Center(
-                          child: Text('No completions yet.'),
-                        ),
+                        child: Center(child: Text('No completions yet.')),
                       )
                     : Column(
                         children: [
@@ -299,10 +294,7 @@ class HabitDetailScreen extends StatelessWidget {
                               ),
                               leading: CircleAvatar(
                                 backgroundColor: colors.primaryContainer,
-                                child: Icon(
-                                  Icons.check,
-                                  color: colors.primary,
-                                ),
+                                child: Icon(Icons.check, color: colors.primary),
                               ),
                               title: Text(
                                 _formatDate(completion.completedAt),
@@ -310,7 +302,8 @@ class HabitDetailScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              subtitle: completion.note == null ||
+                              subtitle:
+                                  completion.note == null ||
                                       completion.note!.isEmpty
                                   ? null
                                   : Text(completion.note!),
@@ -328,9 +321,8 @@ class HabitDetailScreen extends StatelessWidget {
   Widget _sectionTitle(BuildContext context, String title) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+      style: Theme.of(context).textTheme.titleLarge
+          ?.copyWith(fontWeight: FontWeight.w800),
     );
   }
 
@@ -353,15 +345,11 @@ class HabitDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 5),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ),

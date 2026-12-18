@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../providers/habit_provider.dart';
@@ -35,8 +34,9 @@ class DashboardScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 16),
                 child: CircleAvatar(
                   radius: 18,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer,
                   child: Icon(
                     Icons.spa_outlined,
                     size: 19,
@@ -60,19 +60,15 @@ class DashboardScreen extends StatelessWidget {
                     children: [
                       Text(
                         greeting,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
+                        style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 5),
                       Text(
                         _dateLabel(DateTime.now()),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 22),
 
@@ -102,17 +98,13 @@ class DashboardScreen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               "Today's habits",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
+                              style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
                           Text(
                             '$total ${total == 1 ? 'habit' : 'habits'}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
+                            style: Theme.of(context).textTheme.labelLarge
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -128,8 +120,7 @@ class DashboardScreen extends StatelessWidget {
                         const EmptyState(
                           icon: Icons.event_note_outlined,
                           title: 'A fresh start',
-                          message:
-                              'There are no habits planned for today. Add a habit or update its planned days to see it here.',
+                          message: 'There are no habits planned for today. Add a habit or update its planned days to see it here.',
                         )
                       else
                         ...habits.map(
@@ -154,8 +145,7 @@ class DashboardScreen extends StatelessWidget {
           ),
 
           // Always visible, even when there are no habits.
-          floatingActionButtonLocation:
-              FloatingActionButtonLocation.endFloat,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           floatingActionButton: Padding(
             padding: const EdgeInsets.only(right: 12, bottom: 12),
             child: FloatingActionButton(
@@ -163,9 +153,7 @@ class DashboardScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AddHabitScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                 );
               },
               child: const Icon(Icons.add),

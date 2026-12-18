@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/habit_model.dart';
@@ -72,9 +71,7 @@ class _HabitFormState extends State<HabitForm> {
 
     if (selectedDays.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select at least one weekday.'),
-        ),
+        const SnackBar(content: Text('Please select at least one weekday.')),
       );
       return;
     }
@@ -120,10 +117,7 @@ class _HabitFormState extends State<HabitForm> {
       prefixIcon: Icon(icon, size: 20),
       filled: true,
       fillColor: colors.surfaceContainerLow,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
@@ -136,10 +130,7 @@ class _HabitFormState extends State<HabitForm> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: colors.primary,
-          width: 1.5,
-        ),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -179,16 +170,14 @@ class _HabitFormState extends State<HabitForm> {
             children: [
               Text(
                 title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],
           ),
@@ -204,16 +193,13 @@ class _HabitFormState extends State<HabitForm> {
         children: [
           Text(
             text,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           if (required)
             Text(
               ' *',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
         ],
       ),
@@ -251,9 +237,9 @@ class _HabitFormState extends State<HabitForm> {
                           ? 'Make changes to your habit details and schedule.'
                           : 'Add a habit and choose the days you want to follow it.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            height: 1.5,
-                          ),
+                        color: colors.onSurfaceVariant,
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ),
@@ -377,9 +363,7 @@ class _HabitFormState extends State<HabitForm> {
                             child: Text(
                               '${selectedDays.length} of 7 days selected',
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
+                                  ?.copyWith(color: colors.onSurfaceVariant),
                             ),
                           ),
                         ],
@@ -398,9 +382,7 @@ class _HabitFormState extends State<HabitForm> {
                 child: FilledButton.icon(
                   onPressed: saveHabit,
                   icon: Icon(
-                    isEditing
-                        ? Icons.save_outlined
-                        : Icons.add_rounded,
+                    isEditing ? Icons.save_outlined : Icons.add_rounded,
                   ),
                   label: Text(
                     isEditing ? 'Save Changes' : 'Create Habit',

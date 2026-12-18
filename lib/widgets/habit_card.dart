@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/habit_model.dart';
@@ -8,11 +7,7 @@ class HabitCard extends StatelessWidget {
   final HabitModel habit;
   final VoidCallback? onTap;
 
-  const HabitCard({
-    super.key,
-    required this.habit,
-    this.onTap,
-  });
+  const HabitCard({super.key, required this.habit, this.onTap});
 
   IconData _categoryIcon() {
     switch (habit.categoryId.toLowerCase()) {
@@ -57,15 +52,13 @@ class HabitCard extends StatelessWidget {
           streak > 0
               ? '$streak day streak'
               : (habit.description.isEmpty
-                  ? 'Your daily habit'
-                  : habit.description),
+                    ? 'Your daily habit'
+                    : habit.description),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         trailing: IconButton(
-          tooltip: completed
-              ? 'Mark as not completed'
-              : 'Mark as completed',
+          tooltip: completed ? 'Mark as not completed' : 'Mark as completed',
           onPressed: () => provider.toggleHabit(habit.id),
           icon: Icon(
             completed ? Icons.check_circle : Icons.circle_outlined,
