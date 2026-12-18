@@ -13,6 +13,7 @@ class HabitTrackerApp extends StatelessWidget {
       listenable: themeProvider,
       builder: (context, _) {
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           title: 'Habit Tracker',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
