@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/habit_model.dart';
 import '../models/habit_completion.dart';
+import '../services/achievement_service.dart';
 import '../services/habit_service_impl.dart';
 import '../services/storage_service.dart';
 import '../services/shared_preferences_storage_service.dart';
@@ -9,6 +10,7 @@ import '../services/shared_preferences_storage_service.dart';
 class HabitProvider extends ChangeNotifier {
   final HabitServiceImpl _habitService;
   final StorageService _storageService;
+  final AchievementService _achievementService;
 
   bool _isInitialized = false;
 
@@ -17,8 +19,10 @@ class HabitProvider extends ChangeNotifier {
   HabitProvider({
     HabitServiceImpl? habitService,
     StorageService? storageService,
+    AchievementService? achievementService,
   }) : _habitService = habitService ?? HabitServiceImpl(),
-       _storageService = storageService ?? SharedPreferencesStorageService();
+       _storageService = storageService ?? SharedPreferencesStorageService(),
+       _achievementService = achievementService ?? AchievementServiceImpl();
 
   List<HabitModel> get habits {
     return _habitService.findHabit('');
@@ -43,6 +47,9 @@ class HabitProvider extends ChangeNotifier {
       final savedHabits = await _storageService.loadHabits();
 
       _habitService.restoreHabits(savedHabits);
+      for (final habit in savedHabits) {
+        _achievementService.evaluateAchievements(habit);
+      }
 
       _isInitialized = true;
       notifyListeners();
@@ -54,6 +61,7 @@ class HabitProvider extends ChangeNotifier {
 
   Future<void> addHabit(HabitModel habit) async {
     _habitService.addHabit(habit);
+    _achievementService.evaluateAchievements(habit);
     notifyListeners();
 
     try {
@@ -66,6 +74,7 @@ class HabitProvider extends ChangeNotifier {
 
   Future<void> updateHabit(HabitModel habit) async {
     _habitService.editHabit(habit);
+    _achievementService.evaluateAchievements(habit);
     notifyListeners();
 
     try {
@@ -122,6 +131,7 @@ class HabitProvider extends ChangeNotifier {
       );
     }
 
+    _achievementService.evaluateAchievements(habit);
     notifyListeners();
 
     try {
