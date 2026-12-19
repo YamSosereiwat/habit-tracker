@@ -3,30 +3,25 @@ import 'package:flutter/material.dart';
 import '../models/habit_model.dart';
 import '../providers/habit_provider.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/progress_card.dart';
-import '../widgets/streak_card.dart';
 
-class StatisticsScreen extends StatefulWidget {
+class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key});
 
   @override
-  State<StatisticsScreen> createState() => _StatisticsScreenState();
-}
-
-class _StatisticsScreenState extends State<StatisticsScreen> {
-  int _rangeDays = 7;
-
-  @override
   Widget build(BuildContext context) {
+    const rangeDays = 30;
     return ListenableBuilder(
       listenable: habitProvider,
       builder: (context, _) {
         final habits = habitProvider.habits
             .where((habit) => habit.isActive)
             .toList();
-        final summary = _summarize(habits, _rangeDays);
-        final bestStreak = habits
+        final summary = _summarize(habits, rangeDays);
+        final currentStreak = habits
             .map(habitProvider.calculateCurrentStreak)
+            .fold<int>(0, (best, current) => current > best ? current : best);
+        final bestStreak = habits
+            .map(_calculateBestStreak)
             .fold<int>(0, (best, current) => current > best ? current : best);
 
         return Scaffold(
@@ -37,24 +32,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
-                  Text(
-                    'Small wins add up. Here is your progress.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 7, label: Text('7 days')),
-                      ButtonSegment(value: 30, label: Text('30 days')),
-                    ],
-                    selected: {_rangeDays},
-                    onSelectionChanged: (selection) {
-                      setState(() => _rangeDays = selection.first);
-                    },
-                  ),
-                  const SizedBox(height: 16),
                   if (habits.isEmpty)
                     const EmptyState(
                       icon: Icons.insights_outlined,
@@ -62,36 +39,64 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       message: 'Add habits and record completions to see your streaks and completion rate.',
                     )
                   else ...[
-                    ProgressCard(
-                      title: 'Completion rate',
-                      value: '${(summary.rate * 100).round()}%',
-                      subtitle:
-                          '${summary.completedDays} of ${summary.plannedDays} planned habit-days completed in the last $_rangeDays days',
-                      progress: summary.rate,
-                      icon: Icons.show_chart,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _StatCard(
+                            title: 'Completion Rate',
+                            value: '${(summary.rate * 100).round()}%',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _StatCard(
+                            title: 'Total Completed',
+                            value: '${summary.completedDays}',
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
-                    StreakCard(
-                      streak: bestStreak,
-                      subtitle: bestStreak == 0
-                          ? 'Complete planned days to build a streak'
-                          : 'Your longest current habit streak',
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _StatCard(
+                            title: 'Current Streak',
+                            value: '$currentStreak Days',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _StatCard(
+                            title: 'Best Streak',
+                            value: '$bestStreak Days',
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 26),
                     Text(
-                      'Last 7 days',
+                      'Habit Completion Summary',
                       style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Completed planned habits by day',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          children: [
+                            for (var index = 0; index < habits.length; index++) ...[
+                              if (index > 0) const SizedBox(height: 14),
+                              _HabitCompletionSummary(
+                                habit: habits[index],
+                                rangeDays: rangeDays,
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    _WeeklyBars(data: _summarizeByDay(habits)),
                   ],
                 ],
               ),
@@ -123,33 +128,33 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  List<_ProgressSummary> _summarizeByDay(List<HabitModel> habits) {
+  int _calculateBestStreak(HabitModel habit) {
     final today = DateUtils.dateOnly(DateTime.now());
-    return List.generate(7, (index) {
-      final date = today.subtract(Duration(days: 6 - index));
-      var plannedDays = 0;
-      var completedDays = 0;
-      for (final habit in habits) {
-        if (!habit.plannedDays.contains(date.weekday)) continue;
-        plannedDays++;
-        if (habitProvider.isCompletedOn(habit, date)) completedDays++;
+    var date = DateUtils.dateOnly(habit.createdAt);
+    var current = 0;
+    var best = 0;
+
+    while (!date.isAfter(today)) {
+      final isPlanned = habit.plannedDays.contains(date.weekday);
+      final isCompleted =
+          isPlanned && habitProvider.isCompletedOn(habit, date);
+      if (isCompleted) {
+        current++;
+        if (current > best) best = current;
+      } else {
+        current = 0;
       }
-      return _ProgressSummary(
-        date: date,
-        plannedDays: plannedDays,
-        completedDays: completedDays,
-      );
-    });
+      date = date.add(const Duration(days: 1));
+    }
+    return best;
   }
 }
 
 class _ProgressSummary {
-  final DateTime? date;
   final int plannedDays;
   final int completedDays;
 
   const _ProgressSummary({
-    this.date,
     required this.plannedDays,
     required this.completedDays,
   });
@@ -157,80 +162,92 @@ class _ProgressSummary {
   double get rate => plannedDays == 0 ? 0 : completedDays / plannedDays;
 }
 
-class _WeeklyBars extends StatelessWidget {
-  final List<_ProgressSummary> data;
+class _StatCard extends StatelessWidget {
+  final String title;
+  final String value;
 
-  const _WeeklyBars({required this.data});
+  const _StatCard({required this.title, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 18, 14, 12),
-        child: SizedBox(
-          height: 142,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: List.generate(data.length, (index) {
-              final summary = data[index];
-              final rate = summary.rate;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 20,
-                        child: FittedBox(
-                          child: Text(
-                            summary.plannedDays == 0
-                                ? '—'
-                                : '${summary.completedDays}/${summary.plannedDays}',
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: FractionallySizedBox(
-                            heightFactor: summary.plannedDays == 0
-                                ? .06
-                                : (rate == 0 ? .08 : rate),
-                            child: Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: summary.plannedDays == 0
-                                    ? colors.surfaceContainerHighest
-                                    : colors.primary,
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        summary.date == null
-                            ? labels[index]
-                            : labels[summary.date!.weekday - 1],
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                ),
-              );
-            }),
-          ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _HabitCompletionSummary extends StatelessWidget {
+  final HabitModel habit;
+  final int rangeDays;
+
+  const _HabitCompletionSummary({
+    required this.habit,
+    required this.rangeDays,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final start = today.subtract(Duration(days: rangeDays - 1));
+    var planned = 0;
+    var completed = 0;
+
+    for (var date = start; !date.isAfter(today); date = date.add(const Duration(days: 1))) {
+      if (!habit.plannedDays.contains(date.weekday)) continue;
+      planned++;
+      if (habitProvider.isCompletedOn(habit, date)) completed++;
+    }
+
+    final rate = planned == 0 ? 0.0 : completed / planned;
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(habit.title)),
+            Text('${(rate * 100).round()}%'),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: 8,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: rate,
+              minHeight: 8,
+              color: colors.primary,
+              backgroundColor: Colors.transparent,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

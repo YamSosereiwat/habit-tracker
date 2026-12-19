@@ -146,6 +146,10 @@ class HabitProvider extends ChangeNotifier {
     return _habitService.calculateCurrentStreak(habit);
   }
 
+  int calculateGlobalCurrentStreak(List<HabitModel> habits) {
+    return _achievementService.calculateGlobalCurrentStreak(habits);
+  }
+
   double calculateCompletionRate(
     HabitModel habit,
     DateTime startDate,

@@ -3,6 +3,7 @@ import '../models/habit_model.dart';
 
 abstract class AchievementService {
   List<Achievement> evaluateAchievements(HabitModel habit);
+  int calculateGlobalCurrentStreak(List<HabitModel> habits);
 }
 
 class AchievementServiceImpl implements AchievementService {
@@ -49,27 +50,54 @@ class AchievementServiceImpl implements AchievementService {
     return List.unmodifiable(habit.achievements);
   }
 
+  @override
+  int calculateGlobalCurrentStreak(List<HabitModel> habits) {
+    final activeHabits = habits.where((habit) => habit.isActive).toList();
+    if (activeHabits.isEmpty) return 0;
+
+    final today = DateTime.now();
+    var date = DateTime(today.year, today.month, today.day);
+    var streak = 0;
+
+    while (true) {
+      final allCompleted = activeHabits.every((habit) {
+        if (!habit.plannedDays.contains(date.weekday)) return false;
+        return habit.completions.any((completion) {
+          final completedAt = completion.completedAt;
+          return completedAt.year == date.year &&
+              completedAt.month == date.month &&
+              completedAt.day == date.day;
+        });
+      });
+
+      if (!allCompleted) break;
+      streak++;
+      date = date.subtract(const Duration(days: 1));
+    }
+
+    return streak;
+  }
+
   _PlannedDayStreak _calculateLongestPlannedDayStreak(HabitModel habit) {
     if (habit.plannedDays.isEmpty || habit.completions.isEmpty) {
       return const _PlannedDayStreak(length: 0);
     }
 
-    var start = DateTime(
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+    final start = DateTime(
       habit.createdAt.year,
       habit.createdAt.month,
       habit.createdAt.day,
     );
-    var end = start;
-
-    for (final completion in habit.completions) {
-      final date = DateTime(
-        completion.completedAt.year,
-        completion.completedAt.month,
-        completion.completedAt.day,
-      );
-      if (date.isBefore(start)) continue;
-      if (date.isAfter(end)) end = date;
+    if (start.isAfter(today)) {
+      return const _PlannedDayStreak(length: 0);
     }
+
+    var end = today;
 
     var longestLength = 0;
     var currentLength = 0;
@@ -78,22 +106,21 @@ class AchievementServiceImpl implements AchievementService {
     var date = start;
 
     while (!date.isAfter(end)) {
-      if (habit.plannedDays.contains(date.weekday)) {
-        final isCompleted = habit.completions.any((completion) {
-          final completedAt = completion.completedAt;
-          return completedAt.year == date.year &&
-              completedAt.month == date.month &&
-              completedAt.day == date.day;
-        });
+      final isPlanned = habit.plannedDays.contains(date.weekday);
+      final isCompleted = isPlanned && habit.completions.any((completion) {
+        final completedAt = completion.completedAt;
+        return completedAt.year == date.year &&
+            completedAt.month == date.month &&
+            completedAt.day == date.day;
+      });
 
-        if (isCompleted) {
-          currentLength++;
-          if (currentLength > longestLength) longestLength = currentLength;
-          if (currentLength == 3) onFireUnlockedAt ??= date;
-          if (currentLength == 7) weekWarriorUnlockedAt ??= date;
-        } else {
-          currentLength = 0;
-        }
+      if (isCompleted) {
+        currentLength++;
+        if (currentLength > longestLength) longestLength = currentLength;
+        if (currentLength == 3) onFireUnlockedAt ??= date;
+        if (currentLength == 7) weekWarriorUnlockedAt ??= date;
+      } else {
+        currentLength = 0;
       }
 
       date = date.add(const Duration(days: 1));

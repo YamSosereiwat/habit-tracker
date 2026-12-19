@@ -5,7 +5,6 @@ import '../models/habit_model.dart';
 import '../providers/habit_provider.dart';
 import '../widgets/achievement_card.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/progress_card.dart';
 
 class AchievementsScreen extends StatelessWidget {
   const AchievementsScreen({super.key});
@@ -31,18 +30,8 @@ class AchievementsScreen extends StatelessWidget {
       listenable: habitProvider,
       builder: (context, _) {
         final habits = habitProvider.habits;
-        final items = <_AchievementItem>[
-          for (final habit in habits)
-            for (final definition in _definitions)
-              _AchievementItem(
-                habitTitle: habit.title,
-                achievement: definition,
-                unlockedAt: _findAchievement(habit, definition.id)?.unlockedAt,
-              ),
-        ];
-        final unlocked = items.where((item) => item.unlockedAt != null).length;
-        final progress = items.isEmpty ? 0.0 : unlocked / items.length;
-
+        final activeHabits = habits.where((habit) => habit.isActive).toList();
+        final streak = habitProvider.calculateGlobalCurrentStreak(activeHabits);
         return Scaffold(
           appBar: AppBar(title: const Text('Achievements')),
           body: Center(
@@ -62,46 +51,34 @@ class AchievementsScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                       children: [
                         Text(
-                          'Celebrate the effort behind every streak.',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
-                        const SizedBox(height: 18),
-                        ProgressCard(
-                          title: 'Awards unlocked',
-                          value: '$unlocked / ${items.length}',
-                          subtitle: unlocked == 0
-                              ? 'Complete 3 planned days in a row to earn your first award.'
-                              : 'Every planned-day streak is worth celebrating.',
-                          progress: progress,
-                          icon: Icons.emoji_events_outlined,
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
                           'Your achievements',
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 12),
-                        ...items.map(
-                          (item) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: AchievementCard(
-                              achievement: Achievement(
-                                id: item.achievement.id,
-                                title: item.achievement.title,
-                                description: item.achievement.description,
-                                requiredStreakDays:
-                                    item.achievement.requiredStreakDays,
-                                unlockedAt: item.unlockedAt,
+                        ..._definitions.map(
+                          (definition) {
+                            final unlocked =
+                                streak >= definition.requiredStreakDays;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: AchievementCard(
+                                achievement: Achievement(
+                                  id: definition.id,
+                                  title: definition.title,
+                                  description: definition.description,
+                                  requiredStreakDays:
+                                      definition.requiredStreakDays,
+                                  unlockedAt: unlocked ? DateTime.now() : null,
+                                ),
+                                habitTitle: '',
+                                progress: streak,
+                                requiredProgress:
+                                    definition.requiredStreakDays,
+                                showHabitTitle: false,
                               ),
-                              habitTitle: item.habitTitle,
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ],
                     ),
