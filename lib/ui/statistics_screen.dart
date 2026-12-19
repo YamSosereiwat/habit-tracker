@@ -135,6 +135,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         if (habitProvider.isCompletedOn(habit, date)) completedDays++;
       }
       return _ProgressSummary(
+        date: date,
         plannedDays: plannedDays,
         completedDays: completedDays,
       );
@@ -143,10 +144,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 }
 
 class _ProgressSummary {
+  final DateTime? date;
   final int plannedDays;
   final int completedDays;
 
   const _ProgressSummary({
+    this.date,
     required this.plannedDays,
     required this.completedDays,
   });
@@ -162,7 +165,7 @@ class _WeeklyBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     return Card(
       child: Padding(
@@ -212,7 +215,9 @@ class _WeeklyBars extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        labels[index],
+                        summary.date == null
+                            ? labels[index]
+                            : labels[summary.date!.weekday - 1],
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,

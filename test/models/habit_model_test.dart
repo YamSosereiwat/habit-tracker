@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:habit_tracker/models/habit_model.dart';
 import 'package:habit_tracker/models/habit_completion.dart';
-import 'package:habit_tracker/models/achievement.dart';
+
 
 void main() {
   late HabitModel habit;

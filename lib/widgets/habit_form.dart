@@ -49,7 +49,7 @@ class _HabitFormState extends State<HabitForm> {
 
       selectedDays = Set<int>.from(habit.plannedDays);
     } else {
-      selectedDays = {1, 2, 3, 4, 5, 6, 7};
+      selectedDays = {};
     }
   }
 
