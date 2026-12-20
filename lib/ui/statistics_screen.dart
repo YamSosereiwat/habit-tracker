@@ -9,14 +9,13 @@ class StatisticsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const rangeDays = 30;
     return ListenableBuilder(
       listenable: habitProvider,
       builder: (context, _) {
         final habits = habitProvider.habits
             .where((habit) => habit.isActive)
             .toList();
-        final summary = _summarize(habits, rangeDays);
+        final summary = _summarize(habits);
         final currentStreak = habits
             .map(habitProvider.calculateCurrentStreak)
             .fold<int>(0, (best, current) => current > best ? current : best);
@@ -90,7 +89,6 @@ class StatisticsScreen extends StatelessWidget {
                               if (index > 0) const SizedBox(height: 14),
                               _HabitCompletionSummary(
                                 habit: habits[index],
-                                rangeDays: rangeDays,
                               ),
                             ],
                           ],
@@ -107,18 +105,19 @@ class StatisticsScreen extends StatelessWidget {
     );
   }
 
-  _ProgressSummary _summarize(List<HabitModel> habits, int rangeDays) {
+  _ProgressSummary _summarize(List<HabitModel> habits) {
     final today = DateUtils.dateOnly(DateTime.now());
-    final start = today.subtract(Duration(days: rangeDays - 1));
     var plannedDays = 0;
     var completedDays = 0;
 
-    for (var offset = 0; offset < rangeDays; offset++) {
-      final date = start.add(Duration(days: offset));
-      for (final habit in habits) {
-        if (!habit.plannedDays.contains(date.weekday)) continue;
-        plannedDays++;
-        if (habitProvider.isCompletedOn(habit, date)) completedDays++;
+    for (final habit in habits) {
+      var date = DateUtils.dateOnly(habit.createdAt);
+      while (!date.isAfter(today)) {
+        if (habit.plannedDays.contains(date.weekday)) {
+          plannedDays++;
+          if (habitProvider.isCompletedOn(habit, date)) completedDays++;
+        }
+        date = date.add(const Duration(days: 1));
       }
     }
 
@@ -198,24 +197,24 @@ class _StatCard extends StatelessWidget {
 
 class _HabitCompletionSummary extends StatelessWidget {
   final HabitModel habit;
-  final int rangeDays;
 
   const _HabitCompletionSummary({
     required this.habit,
-    required this.rangeDays,
   });
 
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
-    final start = today.subtract(Duration(days: rangeDays - 1));
+    var date = DateUtils.dateOnly(habit.createdAt);
     var planned = 0;
     var completed = 0;
 
-    for (var date = start; !date.isAfter(today); date = date.add(const Duration(days: 1))) {
-      if (!habit.plannedDays.contains(date.weekday)) continue;
-      planned++;
-      if (habitProvider.isCompletedOn(habit, date)) completed++;
+    while (!date.isAfter(today)) {
+      if (habit.plannedDays.contains(date.weekday)) {
+        planned++;
+        if (habitProvider.isCompletedOn(habit, date)) completed++;
+      }
+      date = date.add(const Duration(days: 1));
     }
 
     final rate = planned == 0 ? 0.0 : completed / planned;

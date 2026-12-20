@@ -86,4 +86,24 @@ void main() {
 
     expect(habit.achievements.map((achievement) => achievement.id), contains('on_fire'));
   });
+
+  test('global streak uses the best active habit streak', () {
+    final exercise = createHabit(
+      plannedDays: {1, 2, 3, 4, 5, 6, 7},
+      completedDates: [
+        DateTime.now().subtract(const Duration(days: 2)),
+        DateTime.now().subtract(const Duration(days: 1)),
+        DateTime.now(),
+      ],
+    );
+    final reading = createHabit(
+      plannedDays: {1},
+      completedDates: const [],
+    );
+
+    final streak =
+        AchievementServiceImpl().calculateGlobalCurrentStreak([exercise, reading]);
+
+    expect(streak, 3);
+  });
 }

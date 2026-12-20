@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/habit_model.dart';
 import '../models/habit_completion.dart';
 import '../services/achievement_service.dart';
 import '../services/habit_service_impl.dart';
+import '../services/reminder_service.dart';
 import '../services/storage_service.dart';
 import '../services/shared_preferences_storage_service.dart';
 
@@ -66,6 +68,7 @@ class HabitProvider extends ChangeNotifier {
 
     try {
       await _storageService.saveHabit(habit);
+      await _refreshReminder();
     } catch (error) {
       debugPrint('Failed to save new habit: $error');
       rethrow;
@@ -79,6 +82,7 @@ class HabitProvider extends ChangeNotifier {
 
     try {
       await _storageService.saveHabit(habit);
+      await _refreshReminder();
     } catch (error) {
       debugPrint('Failed to update habit: $error');
       rethrow;
@@ -91,6 +95,7 @@ class HabitProvider extends ChangeNotifier {
 
     try {
       await _storageService.deleteHabit(habitId);
+      await _refreshReminder();
     } catch (error) {
       debugPrint('Failed to delete habit: $error');
       rethrow;
@@ -136,10 +141,22 @@ class HabitProvider extends ChangeNotifier {
 
     try {
       await _storageService.saveHabit(habit);
+      await _refreshReminder();
     } catch (error) {
       debugPrint('Failed to save habit completion: $error');
       rethrow;
     }
+  }
+
+  Future<void> _refreshReminder() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (preferences.getBool(ReminderService.enabledKey) != true) return;
+
+    await ReminderService.instance.schedule(
+      preferences.getInt(ReminderService.hourKey) ?? 20,
+      preferences.getInt(ReminderService.minuteKey) ?? 0,
+      habits,
+    );
   }
 
   int calculateCurrentStreak(HabitModel habit) {

@@ -55,22 +55,40 @@ class AchievementServiceImpl implements AchievementService {
     final activeHabits = habits.where((habit) => habit.isActive).toList();
     if (activeHabits.isEmpty) return 0;
 
-    final today = DateTime.now();
-    var date = DateTime(today.year, today.month, today.day);
+    var bestStreak = 0;
+    for (final habit in activeHabits) {
+      final streak = _calculateCurrentPlannedDayStreak(habit);
+      if (streak > bestStreak) bestStreak = streak;
+    }
+    return bestStreak;
+  }
+
+  int _calculateCurrentPlannedDayStreak(HabitModel habit) {
+    if (habit.plannedDays.isEmpty) return 0;
+
+    final now = DateTime.now();
+    var date = DateTime(now.year, now.month, now.day);
+    final createdAt = DateTime(
+      habit.createdAt.year,
+      habit.createdAt.month,
+      habit.createdAt.day,
+    );
     var streak = 0;
 
-    while (true) {
-      final allCompleted = activeHabits.every((habit) {
-        if (!habit.plannedDays.contains(date.weekday)) return false;
-        return habit.completions.any((completion) {
-          final completedAt = completion.completedAt;
-          return completedAt.year == date.year &&
-              completedAt.month == date.month &&
-              completedAt.day == date.day;
-        });
-      });
+    while (!date.isBefore(createdAt)) {
+      if (!habit.plannedDays.contains(date.weekday)) {
+        date = date.subtract(const Duration(days: 1));
+        continue;
+      }
 
-      if (!allCompleted) break;
+      final isCompleted = habit.completions.any((completion) {
+        final completedAt = completion.completedAt;
+        return completedAt.year == date.year &&
+            completedAt.month == date.month &&
+            completedAt.day == date.day;
+      });
+      if (!isCompleted) break;
+
       streak++;
       date = date.subtract(const Duration(days: 1));
     }
@@ -107,7 +125,12 @@ class AchievementServiceImpl implements AchievementService {
 
     while (!date.isAfter(end)) {
       final isPlanned = habit.plannedDays.contains(date.weekday);
-      final isCompleted = isPlanned && habit.completions.any((completion) {
+      if (!isPlanned) {
+        date = date.add(const Duration(days: 1));
+        continue;
+      }
+
+      final isCompleted = habit.completions.any((completion) {
         final completedAt = completion.completedAt;
         return completedAt.year == date.year &&
             completedAt.month == date.month &&

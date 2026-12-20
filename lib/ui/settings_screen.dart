@@ -1,9 +1,92 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../providers/habit_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/reminder_service.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _reminderEnabled = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReminder();
+  }
+
+  Future<void> _loadReminder() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _reminderEnabled =
+          preferences.getBool(ReminderService.enabledKey) ?? false;
+      _reminderTime = TimeOfDay(
+        hour: preferences.getInt(ReminderService.hourKey) ?? 20,
+        minute: preferences.getInt(ReminderService.minuteKey) ?? 0,
+      );
+    });
+  }
+
+  Future<void> _setReminderEnabled(bool enabled) async {
+    if (enabled) {
+      final granted = await ReminderService.instance.requestPermissions();
+      if (!granted && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Notification permission was not granted.'),
+          ),
+        );
+        return;
+      }
+    }
+
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(ReminderService.enabledKey, enabled);
+    if (enabled) {
+      await preferences.setInt(ReminderService.hourKey, _reminderTime.hour);
+      await preferences.setInt(
+        ReminderService.minuteKey,
+        _reminderTime.minute,
+      );
+      await ReminderService.instance.schedule(
+        _reminderTime.hour,
+        _reminderTime.minute,
+        habitProvider.habits,
+      );
+    } else {
+      await ReminderService.instance.cancel();
+    }
+
+    if (mounted) setState(() => _reminderEnabled = enabled);
+  }
+
+  Future<void> _pickReminderTime() async {
+    final selected = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    if (selected == null) return;
+
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setInt(ReminderService.hourKey, selected.hour);
+    await preferences.setInt(ReminderService.minuteKey, selected.minute);
+    if (_reminderEnabled) {
+      await ReminderService.instance.schedule(
+        selected.hour,
+        selected.minute,
+        habitProvider.habits,
+      );
+    }
+    if (mounted) setState(() => _reminderTime = selected);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +101,9 @@ class SettingsScreen extends StatelessWidget {
               Text(
                 'Make your space feel right for you.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                      color:
+                          Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
               const SizedBox(height: 20),
               Card(
@@ -46,8 +130,10 @@ class SettingsScreen extends StatelessWidget {
                       Text(
                         'Choose how Habit Tracker looks on this device.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
                       const SizedBox(height: 16),
                       ListenableBuilder(
@@ -84,11 +170,35 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Card(
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.notifications_outlined),
+                      title: const Text('Daily habit reminder'),
+                      subtitle: const Text(
+                        'Remind you to complete planned habits.',
+                      ),
+                      value: _reminderEnabled,
+                      onChanged: _setReminderEnabled,
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.schedule_outlined),
+                      title: const Text('Reminder time'),
+                      subtitle: Text(_reminderTime.format(context)),
+                      trailing: const Icon(Icons.chevron_right),
+                      enabled: _reminderEnabled,
+                      onTap: _pickReminderTime,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Theme.of(context)
-                        .colorScheme
-                        .primaryContainer,
+                    backgroundColor:
+                        Theme.of(context).colorScheme.primaryContainer,
                     child: Icon(
                       Icons.spa_outlined,
                       color: Theme.of(context).colorScheme.primary,
