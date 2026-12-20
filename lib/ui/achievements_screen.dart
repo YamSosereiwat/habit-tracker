@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
 import '../models/achievement.dart';
-import '../models/habit_model.dart';
 import '../providers/habit_provider.dart';
 import '../widgets/achievement_card.dart';
 import '../widgets/empty_state.dart';
@@ -88,23 +86,4 @@ class AchievementsScreen extends StatelessWidget {
       },
     );
   }
-
-  Achievement? _findAchievement(HabitModel habit, String id) {
-    for (final achievement in habit.achievements) {
-      if (achievement.id == id) return achievement;
-    }
-    return null;
-  }
-}
-
-class _AchievementItem {
-  final String habitTitle;
-  final Achievement achievement;
-  final DateTime? unlockedAt;
-
-  const _AchievementItem({
-    required this.habitTitle,
-    required this.achievement,
-    required this.unlockedAt,
-  });
 }
