@@ -32,13 +32,13 @@ class AchievementCard extends StatelessWidget {
         : 0.0;
 
     return Card(
-      color: unlocked
-          ? accent.withValues(alpha: 0.10)
-          : colors.surface,
+      color: unlocked ? accent.withValues(alpha: 0.10) : colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: unlocked ? accent.withValues(alpha: 0.55) : colors.outlineVariant,
+          color: unlocked
+              ? accent.withValues(alpha: 0.55)
+              : colors.outlineVariant,
           width: unlocked ? 1.5 : 1,
         ),
       ),
@@ -82,9 +82,7 @@ class AchievementCard extends StatelessWidget {
                           ? '$habitTitle · Unlocked ${_formatDate(unlockedAt)}'
                           : habitTitle,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: unlocked
-                            ? accent
-                            : colors.onSurfaceVariant,
+                        color: unlocked ? accent : colors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -99,10 +97,11 @@ class AchievementCard extends StatelessWidget {
                         ),
                         Text(
                           '$progress / $requiredProgress days',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: accent,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                       ],
                     ),

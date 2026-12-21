@@ -21,11 +21,10 @@ class ReminderService {
   Future<void> initialize(List<HabitModel> habits) async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     tz.initializeTimeZones();
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const settings = InitializationSettings(
-      android: androidSettings,
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
     );
+    const settings = InitializationSettings(android: androidSettings);
     await _notifications.initialize(settings);
 
     final preferences = await SharedPreferences.getInstance();
@@ -40,24 +39,22 @@ class ReminderService {
 
   Future<bool> requestPermissions() async {
     if (defaultTargetPlatform != TargetPlatform.android) return false;
-    final android = _notifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     return await android?.requestNotificationsPermission() ?? false;
   }
 
-  Future<void> schedule(
-    int hour,
-    int minute,
-    List<HabitModel> habits,
-  ) async {
+  Future<void> schedule(int hour, int minute, List<HabitModel> habits) async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     await _notifications.cancel(0);
     final incompleteHabits = _incompleteToday(habits);
     final body = incompleteHabits.isEmpty
         ? 'All planned habits for today are completed.'
         : incompleteHabits.length == 1
-            ? 'You have 1 habit left to complete today: ${incompleteHabits.first.title}'
-            : 'You have ${incompleteHabits.length} habits left to complete today: ${incompleteHabits.map((habit) => habit.title).join(', ')}';
+        ? 'You have 1 habit left to complete today: ${incompleteHabits.first.title}'
+        : 'You have ${incompleteHabits.length} habits left to complete today: ${incompleteHabits.map((habit) => habit.title).join(', ')}';
     var scheduled = tz.TZDateTime(
       tz.local,
       DateTime.now().year,
@@ -94,8 +91,7 @@ class ReminderService {
   List<HabitModel> _incompleteToday(List<HabitModel> habits) {
     final today = DateTime.now();
     return habits.where((habit) {
-      if (!habit.isActive ||
-          !habit.plannedDays.contains(today.weekday)) {
+      if (!habit.isActive || !habit.plannedDays.contains(today.weekday)) {
         return false;
       }
       return !habit.completions.any((completion) {

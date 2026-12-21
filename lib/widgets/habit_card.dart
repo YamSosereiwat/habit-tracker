@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/achievement.dart';
 import '../models/habit_model.dart';
 import '../providers/habit_provider.dart';
 
@@ -22,6 +23,68 @@ class HabitCard extends StatelessWidget {
       default:
         return Icons.category_outlined;
     }
+  }
+
+  Future<void> _toggleHabit(BuildContext context) async {
+    try {
+      final unlockedAchievements = await habitProvider.toggleHabit(habit.id);
+
+      if (!context.mounted) return;
+
+      for (final achievement in unlockedAchievements) {
+        await _showAchievementDialog(context, achievement);
+
+        if (!context.mounted) return;
+      }
+    } catch (error) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not update habit: $error')));
+    }
+  }
+
+  Future<void> _showAchievementDialog(
+    BuildContext context,
+    Achievement achievement,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: Icon(
+            Icons.emoji_events_rounded,
+            color: colors.primary,
+            size: 56,
+          ),
+          title: const Text('Congratulations!', textAlign: TextAlign.center),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'You unlocked ${achievement.title}!',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(achievement.description, textAlign: TextAlign.center),
+            ],
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Continue'),
+            ),
+          ],
+          actionsAlignment: MainAxisAlignment.center,
+        );
+      },
+    );
   }
 
   @override
@@ -59,7 +122,7 @@ class HabitCard extends StatelessWidget {
         ),
         trailing: IconButton(
           tooltip: completed ? 'Mark as not completed' : 'Mark as completed',
-          onPressed: () => provider.toggleHabit(habit.id),
+          onPressed: () => _toggleHabit(context),
           icon: Icon(
             completed ? Icons.check_circle : Icons.circle_outlined,
             color: completed ? Colors.green : null,
