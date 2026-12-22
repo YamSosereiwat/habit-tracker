@@ -172,14 +172,71 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Card(
                 child: Column(
                   children: [
-                    SwitchListTile(
-                      secondary: const Icon(Icons.notifications_outlined),
-                      title: const Text('Daily habit reminder'),
-                      subtitle: const Text(
-                        'Remind you to complete planned habits.',
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _setReminderEnabled(!_reminderEnabled),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.notifications_outlined),
+                            const SizedBox(width: 16),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Daily habit reminder',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Remind you to complete planned habits.',
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IgnorePointer(
+                              child: Container(
+                                width: 52,
+                                height: 32,
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  color: _reminderEnabled
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Align(
+                                  alignment: _reminderEnabled
+                                      ? Alignment.centerRight
+                                      : Alignment.centerLeft,
+                                  child: Container(
+                                    width: 26,
+                                    height: 26,
+                                    decoration: BoxDecoration(
+                                      color: _reminderEnabled
+                                          ? Theme.of(context)
+                                              .colorScheme
+                                              .onPrimary
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .outline,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      value: _reminderEnabled,
-                      onChanged: _setReminderEnabled,
                     ),
                     const Divider(height: 1),
                     ListTile(

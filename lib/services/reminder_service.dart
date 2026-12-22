@@ -53,11 +53,28 @@ class ReminderService {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     await _notifications.cancel(0);
     final incompleteHabits = _incompleteToday(habits);
-    final body = incompleteHabits.isEmpty
-        ? 'All planned habits for today are completed.'
-        : incompleteHabits.length == 1
-            ? 'You have 1 habit left to complete today: ${incompleteHabits.first.title}'
-            : 'You have ${incompleteHabits.length} habits left to complete today: ${incompleteHabits.map((habit) => habit.title).join(', ')}';
+    final plannedTodayCount = habits.where((habit) {
+      return habit.isActive &&
+          habit.plannedDays.contains(DateTime.now().weekday);
+    }).length;
+    final incompleteTitles = incompleteHabits
+        .map((habit) => habit.title.trim())
+        .where(
+          (title) =>
+              title.isNotEmpty && title.toLowerCase() != 'null',
+        )
+        .toList();
+    final habitNames = incompleteTitles.isEmpty
+        ? ''
+        : ': ${incompleteTitles.join(', ')}';
+    final remainingCount = incompleteHabits.length;
+    final body = plannedTodayCount == 0
+        ? 'No habits are planned for today.'
+        : incompleteHabits.isEmpty
+            ? 'All planned habits for today are completed.'
+            : remainingCount == 1
+                ? 'You have 1 habit left to complete today$habitNames'
+                : 'You have $remainingCount habits left to complete today$habitNames';
     var scheduled = tz.TZDateTime(
       tz.local,
       DateTime.now().year,
