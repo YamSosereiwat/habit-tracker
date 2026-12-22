@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/achievement.dart';
 import '../providers/habit_provider.dart';
 import '../widgets/achievement_card.dart';
@@ -54,30 +55,27 @@ class AchievementsScreen extends StatelessWidget {
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 12),
-                        ..._definitions.map(
-                          (definition) {
-                            final unlocked =
-                                streak >= definition.requiredStreakDays;
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: AchievementCard(
-                                achievement: Achievement(
-                                  id: definition.id,
-                                  title: definition.title,
-                                  description: definition.description,
-                                  requiredStreakDays:
-                                      definition.requiredStreakDays,
-                                  unlockedAt: unlocked ? DateTime.now() : null,
-                                ),
-                                habitTitle: '',
-                                progress: streak,
-                                requiredProgress:
+                        ..._definitions.map((definition) {
+                          final unlocked =
+                              streak >= definition.requiredStreakDays;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: AchievementCard(
+                              achievement: Achievement(
+                                id: definition.id,
+                                title: definition.title,
+                                description: definition.description,
+                                requiredStreakDays:
                                     definition.requiredStreakDays,
-                                showHabitTitle: false,
+                                unlockedAt: unlocked ? DateTime.now() : null,
                               ),
-                            );
-                          },
-                        ),
+                              habitTitle: '',
+                              progress: streak,
+                              requiredProgress: definition.requiredStreakDays,
+                              showHabitTitle: false,
+                            ),
+                          );
+                        }),
                       ],
                     ),
             ),

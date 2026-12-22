@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/achievement.dart';
 import '../models/habit_model.dart';
 import '../models/habit_completion.dart';
 import '../services/achievement_service.dart';
@@ -49,6 +50,7 @@ class HabitProvider extends ChangeNotifier {
       final savedHabits = await _storageService.loadHabits();
 
       _habitService.restoreHabits(savedHabits);
+
       for (final habit in savedHabits) {
         _achievementService.evaluateAchievements(habit);
       }
@@ -120,10 +122,10 @@ class HabitProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> toggleHabit(String habitId) async {
+  Future<List<Achievement>> toggleHabit(String habitId) async {
     final habit = _habitService.getHabit(habitId);
 
-    if (habit == null) return;
+    if (habit == null) return [];
 
     final now = DateTime.now();
 
@@ -136,12 +138,23 @@ class HabitProvider extends ChangeNotifier {
       );
     }
 
-    _achievementService.evaluateAchievements(habit);
+    final previousAchievementIds = habit.achievements
+        .map((achievement) => achievement.id)
+        .toSet();
+
+    final updatedAchievements = _achievementService.evaluateAchievements(habit);
+
+    final newlyUnlocked = updatedAchievements.where((achievement) {
+      return !previousAchievementIds.contains(achievement.id);
+    }).toList();
+
     notifyListeners();
 
     try {
       await _storageService.saveHabit(habit);
       await _refreshReminder();
+
+      return newlyUnlocked;
     } catch (error) {
       debugPrint('Failed to save habit completion: $error');
       rethrow;
@@ -150,7 +163,10 @@ class HabitProvider extends ChangeNotifier {
 
   Future<void> _refreshReminder() async {
     final preferences = await SharedPreferences.getInstance();
-    if (preferences.getBool(ReminderService.enabledKey) != true) return;
+
+    if (preferences.getBool(ReminderService.enabledKey) != true) {
+      return;
+    }
 
     await ReminderService.instance.schedule(
       preferences.getInt(ReminderService.hourKey) ?? 20,

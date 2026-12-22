@@ -52,10 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await preferences.setBool(ReminderService.enabledKey, enabled);
     if (enabled) {
       await preferences.setInt(ReminderService.hourKey, _reminderTime.hour);
-      await preferences.setInt(
-        ReminderService.minuteKey,
-        _reminderTime.minute,
-      );
+      await preferences.setInt(ReminderService.minuteKey, _reminderTime.minute);
       await ReminderService.instance.schedule(
         _reminderTime.hour,
         _reminderTime.minute,
@@ -101,9 +98,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text(
                 'Make your space feel right for you.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color:
-                          Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 20),
               Card(
@@ -130,10 +126,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Text(
                         'Choose how Habit Tracker looks on this device.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       ListenableBuilder(
@@ -254,8 +248,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Card(
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor:
-                        Theme.of(context).colorScheme.primaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
                     child: Icon(
                       Icons.spa_outlined,
                       color: Theme.of(context).colorScheme.primary,

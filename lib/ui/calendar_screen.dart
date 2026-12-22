@@ -24,14 +24,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final activeHabits = habitProvider.habits
             .where((habit) => habit.isActive)
             .toList();
+
+        // Show completion markers only on or after each habit's creation date.
         final completionDates = <DateTime>{
           for (final habit in activeHabits)
             for (final completion in habit.completions)
-              DateUtils.dateOnly(completion.completedAt),
+              if (!DateUtils.dateOnly(completion.completedAt)
+                  .isBefore(DateUtils.dateOnly(habit.createdAt)))
+                DateUtils.dateOnly(completion.completedAt),
         };
-        final plannedHabits = activeHabits
-            .where((habit) => habit.plannedDays.contains(_selectedDate.weekday))
-            .toList();
+
+        // Show a habit only on or after its creation date
+        // and on its planned weekdays.
+        final selectedDate = DateUtils.dateOnly(_selectedDate);
+
+        final plannedHabits = activeHabits.where((habit) {
+          final createdDate = DateUtils.dateOnly(habit.createdAt);
+
+          return !selectedDate.isBefore(createdDate) &&
+              habit.plannedDays.contains(selectedDate.weekday);
+        }).toList();
+
         final completedCount = plannedHabits
             .where((habit) => habitProvider.isCompletedOn(habit, _selectedDate))
             .length;
@@ -51,6 +64,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
+
                   CalendarWidget(
                     month: _month,
                     selectedDate: _selectedDate,
@@ -62,10 +76,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       });
                     },
                     onDateSelected: (date) {
-                      setState(() => _selectedDate = DateUtils.dateOnly(date));
+                      setState(() {
+                        _selectedDate = DateUtils.dateOnly(date);
+                      });
                     },
                   ),
+
                   const SizedBox(height: 22),
+
                   Row(
                     children: [
                       Expanded(
@@ -86,7 +104,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
+
                   if (activeHabits.isEmpty)
                     const EmptyState(
                       icon: Icons.calendar_month_outlined,
@@ -120,7 +140,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   String _dateHeading(DateTime date) {
     final today = DateUtils.dateOnly(DateTime.now());
-    if (DateUtils.isSameDay(date, today)) return 'Today';
+
+    if (DateUtils.isSameDay(date, today)) {
+      return 'Today';
+    }
+
     return '${date.day}/${date.month}/${date.year}';
   }
 }

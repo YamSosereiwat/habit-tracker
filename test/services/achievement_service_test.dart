@@ -36,16 +36,16 @@ void main() {
 
     AchievementServiceImpl().evaluateAchievements(habit);
 
-    expect(habit.achievements.map((achievement) => achievement.id), contains('on_fire'));
+    expect(
+      habit.achievements.map((achievement) => achievement.id),
+      contains('on_fire'),
+    );
   });
 
   test('7 consecutive planned days unlock Week Warrior', () {
     final habit = createHabit(
       plannedDays: {1, 2, 3, 4, 5, 6, 7},
-      completedDates: List.generate(
-        7,
-        (index) => DateTime(2026, 1, index + 5),
-      ),
+      completedDates: List.generate(7, (index) => DateTime(2026, 1, index + 5)),
     );
 
     AchievementServiceImpl().evaluateAchievements(habit);
@@ -59,10 +59,7 @@ void main() {
   test('missed planned day breaks the streak', () {
     final habit = createHabit(
       plannedDays: {1, 2, 3},
-      completedDates: [
-        DateTime(2026, 1, 5),
-        DateTime(2026, 1, 7),
-      ],
+      completedDates: [DateTime(2026, 1, 5), DateTime(2026, 1, 7)],
     );
 
     AchievementServiceImpl().evaluateAchievements(habit);
@@ -84,7 +81,10 @@ void main() {
 
     AchievementServiceImpl().evaluateAchievements(habit);
 
-    expect(habit.achievements.map((achievement) => achievement.id), contains('on_fire'));
+    expect(
+      habit.achievements.map((achievement) => achievement.id),
+      contains('on_fire'),
+    );
   });
 
   test('global streak uses the best active habit streak', () {
@@ -96,13 +96,12 @@ void main() {
         DateTime.now(),
       ],
     );
-    final reading = createHabit(
-      plannedDays: {1},
-      completedDates: const [],
-    );
+    final reading = createHabit(plannedDays: {1}, completedDates: const []);
 
-    final streak =
-        AchievementServiceImpl().calculateGlobalCurrentStreak([exercise, reading]);
+    final streak = AchievementServiceImpl().calculateGlobalCurrentStreak([
+      exercise,
+      reading,
+    ]);
 
     expect(streak, 3);
   });

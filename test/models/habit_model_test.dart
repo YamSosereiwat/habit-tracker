@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/models/habit_model.dart';
 import 'package:habit_tracker/models/habit_completion.dart';
 
-
 void main() {
   late HabitModel habit;
 
