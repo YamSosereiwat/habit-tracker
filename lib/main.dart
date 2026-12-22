@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'providers/habit_provider.dart';
@@ -8,9 +8,20 @@ import 'services/reminder_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await habitProvider.initialize();
+  try {
+    await habitProvider.initialize();
+  } catch (error, stackTrace) {
+    debugPrint('Habit initialization failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
   if (defaultTargetPlatform == TargetPlatform.android) {
-    await ReminderService.instance.initialize(habitProvider.habits);
+    try {
+      await ReminderService.instance.initialize(habitProvider.habits);
+    } catch (error, stackTrace) {
+      debugPrint('Notification initialization failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   runApp(const HabitTrackerApp());

@@ -21,6 +21,7 @@ class StatisticsScreen extends StatelessWidget {
       listenable: habitProvider,
       builder: (context, _) {
         final allHabits = habitProvider.habits;
+
         final habits = allHabits.where((habit) => habit.isActive).toList();
 
         final summary = _summarize(habits);
@@ -72,14 +73,14 @@ class StatisticsScreen extends StatelessWidget {
                       message: 'Add habits and record completions to see your streaks and completion rate.',
                     )
                   else ...[
-                    // Four compact statistics cards
+                    // Compact statistics cards.
                     GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 2.4,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      mainAxisExtent: 82,
                       children: [
                         _StatCard(
                           title: 'Completion Rate',
@@ -100,9 +101,9 @@ class StatisticsScreen extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 22),
 
-                    // Summary heading and View All action
+                    // Summary heading and View All action.
                     Row(
                       children: [
                         Expanded(
@@ -121,7 +122,7 @@ class StatisticsScreen extends StatelessWidget {
 
                     const SizedBox(height: 8),
 
-                    // Habit completion progress
+                    // Habit completion progress.
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -151,6 +152,7 @@ class StatisticsScreen extends StatelessWidget {
 
   _ProgressSummary _summarize(List<HabitModel> habits) {
     final today = DateUtils.dateOnly(DateTime.now());
+
     var plannedDays = 0;
     var completedDays = 0;
 
@@ -178,17 +180,22 @@ class StatisticsScreen extends StatelessWidget {
 
   int _calculateBestStreak(HabitModel habit) {
     final today = DateUtils.dateOnly(DateTime.now());
+
     var date = DateUtils.dateOnly(habit.createdAt);
     var current = 0;
     var best = 0;
 
     while (!date.isAfter(today)) {
       final isPlanned = habit.plannedDays.contains(date.weekday);
+
       final isCompleted = isPlanned && habitProvider.isCompletedOn(habit, date);
 
       if (isCompleted) {
         current++;
-        if (current > best) best = current;
+
+        if (current > best) {
+          best = current;
+        }
       } else {
         current = 0;
       }
@@ -225,26 +232,27 @@ class _StatCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 3),
             Text(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -262,7 +270,9 @@ class _HabitCompletionSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
+
     var date = DateUtils.dateOnly(habit.createdAt);
+
     var planned = 0;
     var completed = 0;
 
@@ -279,6 +289,7 @@ class _HabitCompletionSummary extends StatelessWidget {
     }
 
     final rate = planned == 0 ? 0.0 : completed / planned;
+
     final colors = Theme.of(context).colorScheme;
 
     return Column(

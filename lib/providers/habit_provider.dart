@@ -168,11 +168,10 @@ class HabitProvider extends ChangeNotifier {
       return;
     }
 
-    await ReminderService.instance.schedule(
-      preferences.getInt(ReminderService.hourKey) ?? 20,
-      preferences.getInt(ReminderService.minuteKey) ?? 0,
-      habits,
-    );
+    final hour = preferences.getInt(ReminderService.hourKey) ?? 20;
+    final minute = preferences.getInt(ReminderService.minuteKey) ?? 0;
+
+    await ReminderService.instance.schedule(hour, minute, habits);
   }
 
   int calculateCurrentStreak(HabitModel habit) {
